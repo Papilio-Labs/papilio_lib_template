@@ -1,0 +1,500 @@
+$date
+	Mon Dec 28 21:04:53 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_template $end
+$var wire 32 ! wb_dat_o [31:0] $end
+$var wire 1 " wb_ack_o $end
+$var parameter 16 # SLOT_BASE $end
+$var reg 1 $ clk $end
+$var reg 1 % rst $end
+$var reg 16 & wb_adr_i [15:0] $end
+$var reg 1 ' wb_cyc_i $end
+$var reg 32 ( wb_dat_i [31:0] $end
+$var reg 4 ) wb_sel_i [3:0] $end
+$var reg 1 * wb_stb_i $end
+$var reg 1 + wb_we_i $end
+$var integer 32 , errors [31:0] $end
+$var integer 32 - tests [31:0] $end
+$scope module dut $end
+$var wire 1 $ clk $end
+$var wire 1 % rst $end
+$var wire 16 . wb_adr_i [15:0] $end
+$var wire 1 ' wb_cyc_i $end
+$var wire 32 / wb_dat_i [31:0] $end
+$var wire 4 0 wb_sel_i [3:0] $end
+$var wire 1 * wb_stb_i $end
+$var wire 1 + wb_we_i $end
+$var wire 1 1 soft_reset $end
+$var wire 1 2 enable $end
+$var parameter 8 3 ADDR_CONTROL $end
+$var parameter 8 4 ADDR_DATA $end
+$var parameter 8 5 ADDR_STATUS $end
+$var parameter 32 6 CTRL_ENABLE $end
+$var parameter 32 7 CTRL_RESET $end
+$var parameter 32 8 DATA_WIDTH $end
+$var parameter 32 9 STATUS_ERROR $end
+$var parameter 32 : STATUS_READY $end
+$var reg 8 ; control_reg [7:0] $end
+$var reg 32 < data_reg [31:0] $end
+$var reg 8 = status_reg [7:0] $end
+$var reg 1 " wb_ack_o $end
+$var reg 32 > wb_dat_o [31:0] $end
+$upscope $end
+$scope task check_value $end
+$var reg 32 ? actual [31:0] $end
+$var reg 16 @ addr [15:0] $end
+$var reg 32 A expected [31:0] $end
+$upscope $end
+$scope task wb_read $end
+$var reg 16 B addr [15:0] $end
+$var reg 32 C data [31:0] $end
+$upscope $end
+$scope task wb_write $end
+$var reg 16 D addr [15:0] $end
+$var reg 32 E data [31:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b0 :
+b1 9
+b100000 8
+b1 7
+b0 6
+b100 5
+b1000 4
+b0 3
+b100000000 #
+$end
+#0
+$dumpvars
+bx E
+bx D
+bx C
+bx B
+bx A
+bx @
+bx ?
+bx >
+bx =
+bx <
+bx ;
+x2
+x1
+b1111 0
+b0 /
+b0 .
+b0 -
+b0 ,
+0+
+0*
+b1111 )
+b0 (
+0'
+b0 &
+1%
+0$
+x"
+bx !
+$end
+#5000
+02
+01
+b0 =
+b0 <
+b0 ;
+b0 !
+b0 >
+0"
+1$
+#10000
+0$
+#15000
+1$
+#20000
+0$
+#25000
+0%
+1$
+#30000
+0$
+#35000
+1"
+1*
+1'
+b100000000 &
+b100000000 .
+1$
+b100000000 B
+b0 A
+b100000000 @
+#40000
+0$
+#45000
+0"
+1$
+#46000
+b100000100 B
+b100000100 @
+b1 -
+b0 ?
+0*
+0'
+b0 C
+#50000
+0$
+#55000
+1"
+1*
+1'
+b100000100 &
+b100000100 .
+1$
+#60000
+0$
+#65000
+0"
+1$
+#66000
+b100001000 B
+b100001000 @
+b10 -
+0*
+0'
+#70000
+0$
+#75000
+1"
+1*
+1'
+b100001000 &
+b100001000 .
+1$
+#80000
+0$
+#85000
+0"
+1$
+#86000
+b1 E
+b100000000 D
+b11 -
+0*
+0'
+#90000
+0$
+#95000
+12
+b1 ;
+1"
+1*
+1'
+1+
+b1 (
+b1 /
+b100000000 &
+b100000000 .
+1$
+#100000
+0$
+#105000
+b1 =
+0"
+1$
+#106000
+b100000000 B
+b1 A
+b100000000 @
+0+
+0*
+0'
+#110000
+0$
+#115000
+b1 !
+b1 >
+1"
+1*
+1'
+1$
+#120000
+0$
+#125000
+0"
+1$
+#126000
+b1000010 E
+b100001000 D
+b100 -
+b1 ?
+0*
+0'
+b1 C
+#130000
+0$
+#135000
+b1000010 <
+1"
+1*
+1'
+1+
+b1000010 (
+b1000010 /
+b100001000 &
+b100001000 .
+1$
+#140000
+0$
+#145000
+0"
+1$
+#146000
+b100001000 B
+b1000010 A
+b100001000 @
+0+
+0*
+0'
+#150000
+0$
+#155000
+b1000010 !
+b1000010 >
+1"
+1*
+1'
+1$
+#160000
+0$
+#165000
+0"
+1$
+#166000
+b100000100 B
+b1 A
+b100000100 @
+b101 -
+b1000010 ?
+0*
+0'
+b1000010 C
+#170000
+0$
+#175000
+b1 !
+b1 >
+1"
+1*
+1'
+b100000100 &
+b100000100 .
+1$
+#180000
+0$
+#185000
+0"
+1$
+#186000
+b10 E
+b100000000 D
+b110 -
+b1 ?
+0*
+0'
+b1 C
+#190000
+0$
+#195000
+02
+11
+b10 ;
+1"
+1*
+1'
+1+
+b10 (
+b10 /
+b100000000 &
+b100000000 .
+1$
+#200000
+0$
+#205000
+01
+b0 =
+b0 ;
+0"
+1$
+#206000
+0+
+0*
+0'
+#210000
+0$
+#215000
+1$
+#220000
+0$
+#225000
+1$
+#226000
+b100000000 B
+b0 A
+b100000000 @
+#230000
+0$
+#235000
+b0 !
+b0 >
+1"
+1*
+1'
+1$
+#240000
+0$
+#245000
+0"
+1$
+#246000
+b10001 E
+b100001000 D
+b111 -
+b0 ?
+0*
+0'
+b0 C
+#250000
+0$
+#255000
+b10001 <
+1"
+1*
+1'
+1+
+b10001 (
+b10001 /
+b100001000 &
+b100001000 .
+1$
+#260000
+0$
+#265000
+0"
+1$
+#266000
+b100010 E
+0+
+0*
+0'
+#270000
+0$
+#275000
+b100010 <
+1"
+1*
+1'
+1+
+b100010 (
+b100010 /
+1$
+#280000
+0$
+#285000
+0"
+1$
+#286000
+b110011 E
+0+
+0*
+0'
+#290000
+0$
+#295000
+b110011 <
+1"
+1*
+1'
+1+
+b110011 (
+b110011 /
+1$
+#300000
+0$
+#305000
+0"
+1$
+#306000
+b100001000 B
+b110011 A
+b100001000 @
+0+
+0*
+0'
+#310000
+0$
+#315000
+b110011 !
+b110011 >
+1"
+1*
+1'
+1$
+#320000
+0$
+#325000
+0"
+1$
+#326000
+b1000 -
+b110011 ?
+0*
+0'
+b110011 C
+#330000
+0$
+#335000
+1$
+#340000
+0$
+#345000
+1$
+#350000
+0$
+#355000
+1$
+#360000
+0$
+#365000
+1$
+#370000
+0$
+#375000
+1$
+#380000
+0$
+#385000
+1$
+#390000
+0$
+#395000
+1$
+#400000
+0$
+#405000
+1$
+#410000
+0$
+#415000
+1$
+#420000
+0$
+#425000
+1$
+#426000

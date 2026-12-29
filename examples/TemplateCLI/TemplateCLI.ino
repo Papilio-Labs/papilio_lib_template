@@ -5,7 +5,7 @@
  * for the PapilioTemplate library.
  * 
  * Hardware Requirements:
- * - Papilio board (Retrocade or Synth)
+ * - Papilio RetroCade board
  * - FPGA programmed with papilio_template module
  * - ESP32 connected via SPI to FPGA
  * 
@@ -13,23 +13,33 @@
  * - Device initialization
  * - Register read/write operations
  * - Status monitoring
- * - Interactive CLI commands (when ENABLE_PAPILIO_OS is defined)
+ * - Interactive CLI commands (when built with -DENABLE_PAPILIO_OS)
  */
 
 #include <Arduino.h>
+#include <SPI.h>
+#include <WishboneSPI.h>
 #include <PapilioTemplate.h>
 
-// Enable CLI interface by uncommenting:
-// #define ENABLE_PAPILIO_OS
+// To enable the CLI interface add this to platformio.ini (a #define in the sketch is not enough,
+// the plugin code lives in the library .cpp files):
+//   build_flags = -DENABLE_PAPILIO_OS
 
 #ifdef ENABLE_PAPILIO_OS
 #include <PapilioOS.h>
 #include <PapilioTemplateOS.h>
 #endif
 
-// Create device instance
-// Base address 0x1000 (adjust if your module is at different address)
-PapilioTemplate myDevice(0x1000);
+// Papilio RetroCade SPI pins (GPIO 1-4). Never use GPIO 10-13: GPIO12 couples into the reset line on GPIO13.
+#define SPI_CLK   1
+#define SPI_MOSI  2
+#define SPI_CS    3
+#define SPI_MISO  4
+
+SPIClass fpgaSPI;
+
+// Create device instance for bus slot 1 (base address 0x0100). Use the slot number you gave SLOT_CONNECT in top.v.
+PapilioTemplate myDevice = PapilioTemplate::fromSlot(1);
 
 #ifdef ENABLE_PAPILIO_OS
 // Create OS plugin instance (auto-registers with papilio_os)
@@ -55,9 +65,13 @@ void setup() {
     PapilioOS.begin();
 #else
     Serial.println("Mode: Programmatic API only");
-    Serial.println("To enable CLI, define ENABLE_PAPILIO_OS\n");
+    Serial.println("To enable CLI, build with -DENABLE_PAPILIO_OS\n");
 #endif
     
+    // Initialize the Wishbone bus (required for hardware access)
+    fpgaSPI.begin(SPI_CLK, SPI_MISO, SPI_MOSI, SPI_CS);
+    wishboneInit(&fpgaSPI, SPI_CS);
+
     // Initialize device
     Serial.println("Initializing device...");
     if (myDevice.begin()) {
@@ -80,8 +94,8 @@ void setup() {
 
 void loop() {
 #ifdef ENABLE_PAPILIO_OS
-    // Update PapilioOS to process CLI commands
-    PapilioOS.update();
+    // Process CLI input (the one loop call)
+    PapilioOS.handle();
 #else
     // In programmatic mode, run continuous examples
     delay(5000);

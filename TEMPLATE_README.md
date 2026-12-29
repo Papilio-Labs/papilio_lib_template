@@ -4,55 +4,50 @@ This is a template for creating new Papilio libraries that follow the Papilio Li
 
 ## Using This Template
 
-### 1. Copy the Template
+### 1. Copy the template
 
-```powershell
-# Copy to new library location
-Copy-Item -Recurse libs/papilio_lib_template libs/papilio_your_library_name
-cd libs/papilio_your_library_name
+Copy the folder to a new library name (any shell; shown with `cp`):
+
+```bash
+cp -r papilio_lib_template papilio_your_library_name
+cd papilio_your_library_name
+rm -rf .git          # start a fresh repository
 ```
 
-### 2. Rename Files
+### 2. Rename files and replace placeholders
 
-Use PowerShell to rename all template files:
+One cross-platform Python script (no tools to install) renames the files and replaces the
+placeholders. Edit the three names at the top and run it from inside the new folder:
 
-```powershell
-# Rename all files containing "Template" to your library name
-# For example, to create "papilio_rgb_led":
-$oldName = "Template"
-$newName = "RgbLed"  # Use PascalCase for class names
-
-Get-ChildItem -Recurse -File | Where-Object { $_.Name -match $oldName } | ForEach-Object {
-    $newFileName = $_.Name -replace $oldName, $newName
-    Rename-Item $_.FullName $newFileName
-}
+```python
+import pathlib
+CLASS, SNAKE, SHORT = "PapilioRgbLed", "papilio_rgb_led", "rgbled"   # PascalCase, snake_case, CLI prefix
+UPPER = SNAKE.upper()
+pairs = [("PapilioTemplate", CLASS), ("PAPILIO_TEMPLATE", UPPER), ("papilio_lib_template", SNAKE),
+         ("papilio_template", SNAKE), ("Template", CLASS[len("Papilio"):])]
+for path in sorted(pathlib.Path(".").rglob("*"), key=lambda p: -len(p.parts)):
+    if ".git" in path.parts or path.name == "LICENSE":
+        continue
+    if path.is_file() and path.suffix in {".h", ".cpp", ".ino", ".v", ".md", ".json", ".cst", ".py", ".ini"}:
+        text = path.read_text(encoding="utf-8")
+        for old, new in pairs:
+            text = text.replace(old, new)
+        text = text.replace('"template"', f'"{SHORT}"').replace("template ", f"{SHORT} ")
+        path.write_text(text, encoding="utf-8")
+    new_name = path.name
+    for old, new in pairs:
+        new_name = new_name.replace(old, new)
+    if new_name != path.name:
+        path.rename(path.with_name(new_name))
 ```
 
-### 3. Replace Content Placeholders
+Review the result: the generic words "template" in prose and `TODO` markers need your own text.
+The `TODO` markers are deliberate; search for them (`grep -rn TODO .`) and fill them in.
 
-Search and replace the following placeholders throughout all files:
+### 3. Wire it into a project
 
-| Placeholder | Replace With | Example |
-|-------------|--------------|---------|
-| `PapilioTemplate` | Your class name (PascalCase) | `PapilioRgbLed` |
-| `PAPILIO_TEMPLATE` | Your header guard (SCREAMING_SNAKE_CASE) | `PAPILIO_RGB_LED` |
-| `papilio_lib_template` | Your library name (snake_case) | `papilio_rgb_led` |
-| `papilio_template` | Your module name (snake_case) | `papilio_rgb_led` |
-| `template` | Your module short name (for CLI commands) | `rgbled` |
-
-```powershell
-# Use PowerShell to replace content
-$files = Get-ChildItem -Recurse -File -Include *.h,*.cpp,*.ino,*.v,*.md,*.json,*.cst
-foreach ($file in $files) {
-    (Get-Content $file.FullName) `
-        -replace 'PapilioTemplate', 'PapilioRgbLed' `
-        -replace 'PAPILIO_TEMPLATE', 'PAPILIO_RGB_LED' `
-        -replace 'papilio_lib_template', 'papilio_rgb_led' `
-        -replace 'papilio_template', 'papilio_rgb_led' `
-        -replace '\btemplate\b', 'rgbled' |
-    Set-Content $file.FullName
-}
-```
+See the slot workflow at the end of this section. The template's module, class and example
+already use slot 1 (`PapilioTemplate::fromSlot(1)`, base address `0x0100`).
 
 ### 4. Customize Each File
 
@@ -75,7 +70,7 @@ Review and customize:
 - **tests/sim/*.v** - Write testbenches for your module
 - **examples/TemplateCLI/TemplateCLI.ino** - Create example sketch
 
-### 5. Add Board Support
+### 5. Add board support
 
 For each Papilio board you support:
 
@@ -84,9 +79,8 @@ For each Papilio board you support:
 3. Include comments explaining each pin
 4. Update README.md to list supported boards
 
-Standard board names:
-- `papilio_retrocade.cst` - Papilio Retrocade board
-- `papilio_synth.cst` - Papilio Synth board
+Standard board name:
+- `papilio_retrocade.cst` - Papilio RetroCade board
 
 ### 6. Update Papilio Metadata in library.json
 
@@ -121,7 +115,7 @@ This metadata enables:
 
 ### 7. Test Your Library
 
-```powershell
+```bash
 # Run simulation tests
 cd tests/sim
 python run_all_sims.py
@@ -135,9 +129,35 @@ cd examples/TemplateCLI
 pio run
 ```
 
-### 8. Remove This File
+### 8. Remove this file
 
 After completing customization, delete `TEMPLATE_README.md` from your library.
+
+## Wiring a new library into a project (slot workflow)
+
+There is no generator: you wire a library by hand in three places. The numbers must agree.
+
+1. **Pick a slot.** Slot n of the Papilio bus lives at `n * 0x100` (slot 1 = `0x0100`, slot 2 = `0x0200`, ...).
+   Slot 0 is reserved. Larger memories use the extended tier (`0x2000` and up, `EXT_CONNECT`).
+2. **FPGA `top.v`.** Include `pwb_bus_wires.vh`, then connect the module to the slot:
+
+   ```verilog
+   `SLOT_CONNECT(1, papilio_template, my_template),
+       .some_pin(some_pin)        // your external ports; the macro supplies clk, rst and the Wishbone port
+   );
+   ```
+
+   Add the module's constraint file (`gateware/constraints/papilio_retrocade.cst`) to the project.
+3. **ESP32 sketch.** Use the same slot number:
+
+   ```cpp
+   PapilioTemplate device = PapilioTemplate::fromSlot(1);   // base address 0x0100
+   ```
+
+   Initialise the bus first (`wishboneInit`) on the RetroCade SPI pins GPIO 1-4 (CLK 1, MOSI 2, CS 3, MISO 4).
+   Never use GPIO 10-13: GPIO12 couples into the reset line on GPIO13.
+
+The module decodes only the low address byte, so it works in any slot.
 
 ## Directory Structure
 
@@ -155,8 +175,7 @@ papilio_your_library/
 │   ├── README.md                    # Hardware documentation
 │   ├── papilio_your_library.v       # Main Verilog module
 │   └── constraints/                 # Pin definitions
-│       ├── papilio_retrocade.cst    # Retrocade pins
-│       └── papilio_synth.cst        # Synth pins
+│       └── papilio_retrocade.cst    # RetroCade pins
 ├── tests/                           # Test infrastructure
 │   ├── sim/                         # Simulation tests
 │   │   ├── README.md

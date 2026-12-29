@@ -17,10 +17,15 @@
 //         [7:2] Reserved
 // - 0x08: DATA (RW) - Data register (32-bit)
 //
+// The register offsets are relative to the slot base: only wb_adr_i[7:0] is decoded, so the
+// module works in any bus slot (slot n is at n * 0x100). Wire it with SLOT_CONNECT, which supplies
+// the 32-bit data path and wb_sel_i:
+//   `SLOT_CONNECT(1, papilio_template, my_template) );
+//
 // TODO: Document additional registers as you add them
 
 module papilio_template #(
-    parameter DATA_WIDTH = 8    // TODO: Change to 16 or 32 if needed
+    parameter DATA_WIDTH = 32   // The Papilio bus is 32 bits wide; keep 32 unless you adapt the wiring
 ) (
     input  wire                  clk,
     input  wire                  rst,
@@ -29,6 +34,7 @@ module papilio_template #(
     input  wire [15:0]           wb_adr_i,
     input  wire [DATA_WIDTH-1:0] wb_dat_i,
     output reg  [DATA_WIDTH-1:0] wb_dat_o,
+    input  wire [DATA_WIDTH/8-1:0] wb_sel_i,   // byte selects (this template ignores them: whole-register access)
     input  wire                  wb_we_i,
     input  wire                  wb_cyc_i,
     input  wire                  wb_stb_i,
@@ -41,10 +47,10 @@ module papilio_template #(
     // output wire [7:0]            ext_data_out
 );
 
-    // Register addresses (byte addresses)
-    localparam ADDR_CONTROL = 16'h0000;
-    localparam ADDR_STATUS  = 16'h0004;
-    localparam ADDR_DATA    = 16'h0008;
+    // Register addresses (byte offsets within the slot)
+    localparam ADDR_CONTROL = 8'h00;
+    localparam ADDR_STATUS  = 8'h04;
+    localparam ADDR_DATA    = 8'h08;
 
     // Control register bits
     localparam CTRL_ENABLE = 0;
@@ -72,10 +78,12 @@ module papilio_template #(
         if (rst || soft_reset) begin
             status_reg[STATUS_READY] <= 1'b0;
             status_reg[STATUS_ERROR] <= 1'b0;
+            status_reg[7:2] <= 6'b0;  // reserved bits must not stay X
             // TODO: Reset your hardware state
         end else if (enable) begin
             status_reg[STATUS_READY] <= 1'b1;  // TODO: Update based on actual hardware
             status_reg[STATUS_ERROR] <= 1'b0;
+            status_reg[7:2] <= 6'b0;
             // TODO: Implement your hardware functionality
         end
     end
@@ -102,7 +110,7 @@ module papilio_template #(
 
                 if (wb_we_i) begin
                     // Write operations
-                    case (wb_adr_i)
+                    case (wb_adr_i[7:0])
                         ADDR_CONTROL: begin
                             control_reg <= wb_dat_i[7:0];
                         end
@@ -122,7 +130,7 @@ module papilio_template #(
                     endcase
                 end else begin
                     // Read operations
-                    case (wb_adr_i)
+                    case (wb_adr_i[7:0])
                         ADDR_CONTROL: begin
                             wb_dat_o <= {{(DATA_WIDTH-8){1'b0}}, control_reg};
                         end

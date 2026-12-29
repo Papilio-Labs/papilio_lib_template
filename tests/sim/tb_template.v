@@ -10,8 +10,9 @@ module tb_template;
 
     // Wishbone signals
     reg [15:0] wb_adr_i;
-    reg [7:0] wb_dat_i;
-    wire [7:0] wb_dat_o;
+    reg [31:0] wb_dat_i;
+    wire [31:0] wb_dat_o;
+    reg [3:0] wb_sel_i;
     reg wb_we_i;
     reg wb_cyc_i;
     reg wb_stb_i;
@@ -19,13 +20,14 @@ module tb_template;
 
     // Instantiate the module under test
     papilio_template #(
-        .DATA_WIDTH(8)
+        .DATA_WIDTH(32)
     ) dut (
         .clk(clk),
         .rst(rst),
         .wb_adr_i(wb_adr_i),
         .wb_dat_i(wb_dat_i),
         .wb_dat_o(wb_dat_o),
+        .wb_sel_i(wb_sel_i),
         .wb_we_i(wb_we_i),
         .wb_cyc_i(wb_cyc_i),
         .wb_stb_i(wb_stb_i),
@@ -35,6 +37,10 @@ module tb_template;
     // Clock generation (100MHz = 10ns period)
     always #5 clk = ~clk;
 
+    // The module is wired into bus slot 1, so every access uses the slot base 0x0100.
+    // It decodes only the low byte of the address, so any slot works.
+    localparam [15:0] SLOT_BASE = 16'h0100;
+
     // Test control variables
     integer errors = 0;
     integer tests = 0;
@@ -42,7 +48,7 @@ module tb_template;
     // Task: Write to Wishbone register
     task wb_write;
         input [15:0] addr;
-        input [7:0] data;
+        input [31:0] data;
         begin
             @(posedge clk);
             wb_adr_i = addr;
@@ -64,7 +70,7 @@ module tb_template;
     // Task: Read from Wishbone register
     task wb_read;
         input [15:0] addr;
-        output [7:0] data;
+        output [31:0] data;
         begin
             @(posedge clk);
             wb_adr_i = addr;
@@ -85,17 +91,17 @@ module tb_template;
     // Task: Check read value
     task check_value;
         input [15:0] addr;
-        input [7:0] expected;
-        reg [7:0] actual;
+        input [31:0] expected;
+        reg [31:0] actual;
         begin
             wb_read(addr, actual);
             tests = tests + 1;
             if (actual !== expected) begin
-                $display("ERROR: Address 0x%04X: Expected 0x%02X, Got 0x%02X", 
+                $display("ERROR: Address 0x%04X: Expected 0x%08X, Got 0x%08X", 
                          addr, expected, actual);
                 errors = errors + 1;
             end else begin
-                $display("PASS: Address 0x%04X = 0x%02X", addr, actual);
+                $display("PASS: Address 0x%04X = 0x%08X", addr, actual);
             end
         end
     endtask
@@ -107,6 +113,7 @@ module tb_template;
         rst = 1;
         wb_adr_i = 0;
         wb_dat_i = 0;
+        wb_sel_i = 4'hF;
         wb_we_i = 0;
         wb_cyc_i = 0;
         wb_stb_i = 0;
@@ -127,36 +134,36 @@ module tb_template;
 
         // Test 1: Verify reset state
         $display("\nTest 1: Verify reset state");
-        check_value(16'h0000, 8'h00);  // CONTROL should be 0
-        check_value(16'h0004, 8'h00);  // STATUS should be 0
-        check_value(16'h0008, 8'h00);  // DATA should be 0
+        check_value(SLOT_BASE + 16'h0000, 8'h00);  // CONTROL should be 0
+        check_value(SLOT_BASE + 16'h0004, 8'h00);  // STATUS should be 0
+        check_value(SLOT_BASE + 16'h0008, 8'h00);  // DATA should be 0
 
         // Test 2: Write and read CONTROL register
         $display("\nTest 2: Write and read CONTROL register");
-        wb_write(16'h0000, 8'h01);     // Enable device
-        check_value(16'h0000, 8'h01);  // Verify written value
+        wb_write(SLOT_BASE + 16'h0000, 8'h01);     // Enable device
+        check_value(SLOT_BASE + 16'h0000, 8'h01);  // Verify written value
 
         // Test 3: Write and read DATA register
         $display("\nTest 3: Write and read DATA register");
-        wb_write(16'h0008, 8'h42);
-        check_value(16'h0008, 8'h42);
+        wb_write(SLOT_BASE + 16'h0008, 8'h42);
+        check_value(SLOT_BASE + 16'h0008, 8'h42);
 
         // Test 4: Verify STATUS register (read-only)
         $display("\nTest 4: Verify STATUS register");
-        check_value(16'h0004, 8'h01);  // Should be READY after enable
+        check_value(SLOT_BASE + 16'h0004, 8'h01);  // Should be READY after enable
 
         // Test 5: Test soft reset
         $display("\nTest 5: Test soft reset");
-        wb_write(16'h0000, 8'h02);     // Pulse reset bit
+        wb_write(SLOT_BASE + 16'h0000, 8'h02);     // Pulse reset bit
         #20;
-        check_value(16'h0000, 8'h00);  // Reset bit should auto-clear
+        check_value(SLOT_BASE + 16'h0000, 8'h00);  // Reset bit should auto-clear
 
         // Test 6: Multiple writes/reads
         $display("\nTest 6: Multiple sequential operations");
-        wb_write(16'h0008, 8'h11);
-        wb_write(16'h0008, 8'h22);
-        wb_write(16'h0008, 8'h33);
-        check_value(16'h0008, 8'h33);  // Should have last written value
+        wb_write(SLOT_BASE + 16'h0008, 8'h11);
+        wb_write(SLOT_BASE + 16'h0008, 8'h22);
+        wb_write(SLOT_BASE + 16'h0008, 8'h33);
+        check_value(SLOT_BASE + 16'h0008, 8'h33);  // Should have last written value
 
         // Test 7: TODO: Add your hardware-specific tests
         $display("\nTest 7: TODO - Add hardware-specific tests");
