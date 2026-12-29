@@ -61,9 +61,6 @@ private:
     static void handleRead(int argc, char** argv);
     static void handleReset(int argc, char** argv);
 
-    // Tutorial implementation
-    static void runTutorial();
-    static bool tutorialStep(int stepNum, const char* description, const char* command);
 
     // Singleton instance for static callbacks
     static PapilioTemplateOS* _instance;

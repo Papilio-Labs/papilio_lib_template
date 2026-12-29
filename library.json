@@ -18,9 +18,17 @@
     "url": "https://github.com/Papilio-Labs/papilio_lib_template.git"
   },
   "license": "MIT",
-  "frameworks": ["arduino"],
-  "platforms": ["espressif32"],
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
   "dependencies": [
+    {
+      "name": "papilio_wishbone_bus",
+      "version": "*"
+    },
     {
       "name": "papilio_os",
       "version": "*",
@@ -29,45 +37,73 @@
   ],
   "export": {
     "include": [
+      "gateware/*.v",
+      "gateware/*.sv",
+      "gateware/*.vh",
+      "gateware/constraints/*.cst",
       "src/*.h",
       "src/*.cpp",
-      "gateware/*.v",
-      "gateware/constraints/*.cst",
+      "examples/**",
+      "tests/**",
       "README.md",
-      "AI_SKILL.md",
-      "examples/**"
+      "AI_SKILL.md"
     ]
   },
   "papilio": {
-    "version": "1.0",
+    "schema_version": "1.0",
     "gateware": {
       "modules": [
         {
+          "name": "papilio_template",
           "file": "gateware/papilio_template.v",
-          "module": "papilio_template",
+          "description": "TODO: Describe your Wishbone module",
           "parameters": {
-            "BASE_ADDR": "16'h0000",
             "DATA_WIDTH": 32
           },
-          "description": "TODO: Describe your Wishbone module"
+          "ports": {
+            "clk": "Clock input",
+            "rst": "Reset input (active high)",
+            "wb_adr_i": "Wishbone address (16-bit, bits [7:0] decoded)",
+            "wb_dat_i": "Wishbone data input (32-bit)",
+            "wb_dat_o": "Wishbone data output (32-bit)",
+            "wb_sel_i": "Wishbone byte select (4-bit)",
+            "wb_we_i": "Wishbone write enable",
+            "wb_cyc_i": "Wishbone cycle",
+            "wb_stb_i": "Wishbone strobe",
+            "wb_ack_o": "Wishbone acknowledge"
+          }
         }
       ]
     },
     "wishbone": {
       "type": "slave",
-      "address_range": "TODO: e.g., 32 bytes (8 registers * 4 bytes)",
+      "address_range": "TODO: e.g., 0x0000-0x00FF (one 256-byte slot)",
+      "address_size": 256,
       "data_width": 32,
-      "burst_support": false,
-      "features": ["read", "write"]
+      "addr_width": 16,
+      "supports_burst": false,
+      "features": [
+        "read",
+        "write"
+      ]
     },
     "esp32": {
       "class": "PapilioTemplate",
-      "headers": ["PapilioTemplate.h"],
+      "header": "PapilioTemplate.h",
+      "headers": [
+        "PapilioTemplate.h"
+      ],
       "init_params": {
-        "base_address": "TODO: e.g., 0x0000"
+        "slot": "TODO: bus slot 1-31, the number used in SLOT_CONNECT (base address = slot * 0x100)"
       },
       "init_code": "begin()",
-      "description": "TODO: Brief description of ESP32 API"
+      "description": "TODO: Brief description of ESP32 API",
+      "dependencies": [
+        "papilio_wishbone_bus"
+      ]
+    },
+    "constraints": {
+      "papilio_retrocade": "gateware/constraints/papilio_retrocade.cst"
     },
     "cli": {
       "enabled": true,

@@ -116,13 +116,6 @@ Constraint file: `gateware/constraints/papilio_retrocade.cst`
 - Pin X: Signal Y
 - Pin A: Signal B
 
-### Papilio Synth
-
-TODO: Document board-specific pin assignments
-
-Constraint file: `gateware/constraints/papilio_synth.cst`
-- Pin X: Signal Y
-- Pin A: Signal B
 
 ## Adding New Features
 
@@ -175,7 +168,7 @@ void PapilioTemplateOS::handleMyCommand(int argc, char** argv) {
 Location: `tests/sim/`
 
 Run with:
-```powershell
+```bash
 cd tests/sim
 python run_all_sims.py
 ```
@@ -190,7 +183,7 @@ Tests verify:
 Location: `tests/hw/`
 
 Run with:
-```powershell
+```bash
 cd tests/hw
 pio test
 ```

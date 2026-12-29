@@ -21,7 +21,7 @@ TODO: List key hardware features
 |--------|-----------|-------|-------------|
 | `clk` | Input | 1 | System clock |
 | `rst` | Input | 1 | Synchronous reset (active high) |
-| `wb_adr_i` | Input | 16 | Wishbone address (byte addressing) |
+| `wb_adr_i` | Input | 16 | Wishbone address (byte addressing; only bits [7:0] are decoded, so any slot works) |
 | `wb_dat_i` | Input | 8/16/32 | Wishbone write data |
 | `wb_dat_o` | Output | 8/16/32 | Wishbone read data |
 | `wb_we_i` | Input | 1 | Write enable (1=write, 0=read) |
@@ -111,8 +111,7 @@ Pin constraint files for different Papilio boards are located in the `constraint
 
 ### Supported Boards
 
-- **Papilio Retrocade** - `papilio_retrocade.cst`
-- **Papilio Synth** - `papilio_synth.cst`
+- **Papilio RetroCade** - `papilio_retrocade.cst`
 
 TODO: Document pin assignments for each board
 

@@ -20,9 +20,17 @@ public:
     /**
      * @brief Construct a new PapilioTemplate object
      * 
-     * @param baseAddress Wishbone base address for this device (default 0x1000)
+     * @param baseAddress Wishbone base address for this device. Slot n of the Papilio
+     *        bus is at n * 0x100, so the default 0x0100 is slot 1.
      */
-    PapilioTemplate(uint16_t baseAddress = 0x1000);
+    PapilioTemplate(uint16_t baseAddress = 0x0100);
+
+    /**
+     * @brief Create the device for a bus slot (1-31), the number used in SLOT_CONNECT
+     *
+     * Slot 0 is reserved. Check begin() before use: it returns false for an invalid slot.
+     */
+    static PapilioTemplate fromSlot(int slot);
 
     /**
      * @brief Initialize the device
@@ -99,6 +107,7 @@ private:
     static constexpr uint8_t STATUS_ERROR = 0x02;  // Error bit
 
     uint16_t _baseAddress;  // Wishbone base address
+    bool _validAddress = true;
 
     // Helper methods for register access
     void writeReg8(uint16_t offset, uint8_t value);

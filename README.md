@@ -109,9 +109,10 @@ TODO: Describe your Wishbone module
 |------|-----------|-------|-------------|
 | `clk` | Input | 1 | System clock |
 | `rst` | Input | 1 | Synchronous reset (active high) |
-| `wb_adr_i` | Input | N | Wishbone address |
-| `wb_dat_i` | Input | 8/16/32 | Wishbone write data |
-| `wb_dat_o` | Output | 8/16/32 | Wishbone read data |
+| `wb_adr_i` | Input | 16 | Wishbone address (the module decodes the low byte, so it works in any slot) |
+| `wb_dat_i` | Input | 32 | Wishbone write data |
+| `wb_dat_o` | Output | 32 | Wishbone read data |
+| `wb_sel_i` | Input | 4 | Byte selects (supplied by `SLOT_CONNECT`) |
 | `wb_we_i` | Input | 1 | Write enable |
 | `wb_cyc_i` | Input | 1 | Wishbone cycle |
 | `wb_stb_i` | Input | 1 | Wishbone strobe |
@@ -129,10 +130,13 @@ See [gateware/README.md](gateware/README.md) for detailed hardware documentation
 
 ### Supported Boards
 
-- Papilio Retrocade (constraint file: `papilio_retrocade.cst`)
-- Papilio Synth (constraint file: `papilio_synth.cst`)
+- Papilio RetroCade (constraint file: `papilio_retrocade.cst`)
 
 Pin assignments are defined in `gateware/constraints/` directory.
+
+## Using it in a project
+
+The module and the example use bus slot 1 (base address `0x0100`): `SLOT_CONNECT(1, papilio_template, ...)` in `top.v`, `PapilioTemplate::fromSlot(1)` in the sketch. SPI pins are GPIO 1-4 on the RetroCade (never 10-13). See `TEMPLATE_README.md` for the full slot workflow.
 
 ## Examples
 
@@ -142,14 +146,14 @@ See [examples/TemplateCLI/](examples/TemplateCLI/) for a complete example demons
 
 ### Simulation Tests
 
-```powershell
+```bash
 cd tests/sim
 python run_all_sims.py
 ```
 
 ### Hardware Tests
 
-```powershell
+```bash
 cd tests/hw
 pio test
 ```

@@ -5,7 +5,18 @@ PapilioTemplate::PapilioTemplate(uint16_t baseAddress)
     // Constructor - initialization happens in begin()
 }
 
+PapilioTemplate PapilioTemplate::fromSlot(int slot) {
+    PapilioTemplate device(0);
+    device._validAddress = slot != 0 && wishboneSlotBaseAddress(slot, device._baseAddress);
+    return device;
+}
+
 bool PapilioTemplate::begin() {
+    if (!_validAddress) {
+        Serial.println("PapilioTemplate: expected a Wishbone peripheral slot from 1 to 31.");
+        return false;
+    }
+
     // TODO: Implement initialization logic
     // Example:
     // 1. Reset the device
