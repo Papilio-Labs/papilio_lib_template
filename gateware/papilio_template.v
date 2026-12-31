@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Papilio Template Wishbone Module
 // TODO: Describe what this module does and what hardware it controls
 //
